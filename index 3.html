@@ -1,0 +1,3074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlphaAi - Advanced AI Trading Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #000000;
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+            --text-tertiary: rgba(255, 255, 255, 0.8);
+            --blue-soft: #3B82F6;
+            --blue-bright: #60A5FA;
+            --purple-soft: #8B5CF6;
+            --purple-bright: #A78BFA;
+            --cyan-soft: #06B6D4;
+            --cyan-bright: #22D3EE;
+            --glass-surface: rgba(255, 255, 255, 0.01);
+            --glass-surface-hover: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --glass-border-bright: rgba(255, 255, 255, 0.12);
+            --gradient-text: linear-gradient(135deg, #22D3EE 0%, #60A5FA 50%, #A78BFA 100%);
+            --transition-smooth: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --transition-standard: cubic-bezier(0.4, 0, 0.2, 1);
+            --radius-card: 32px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'SF Pro Display', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #000000;
+            position: relative;
+            color: var(--text-primary);
+            line-height: 1.7;
+            letter-spacing: 0.01em;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 20%, rgba(30, 60, 114, 0.15), transparent 70%),
+                        radial-gradient(circle at 70% 80%, rgba(88, 28, 135, 0.1), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+            animation: meshMove 20s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(30, 60, 114, 0.08), transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: meshMove2 15s ease-in-out infinite;
+        }
+
+        @keyframes meshMove {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        @keyframes meshMove2 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-20px, 20px); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(60px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 10px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 600;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            padding: 4px;
+            z-index: 1002;
+            position: relative;
+        }
+
+        .hamburger span {
+            width: 20px;
+            height: 1.5px;
+            background: var(--text-primary);
+            border-radius: 1px;
+            transition: all 0.3s var(--transition-smooth);
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 320px;
+            background: rgba(10, 25, 41, 0.85);
+            backdrop-filter: blur(15px);
+            padding: 80px 30px 30px;
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s var(--transition-smooth);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1001;
+            overflow-y: auto;
+        }
+
+        .mobile-menu.active {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s var(--transition-smooth);
+            z-index: 999;
+        }
+
+        .menu-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .mobile-menu a {
+            display: block;
+            padding: 16px 0;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 400;
+            border-bottom: none;
+            transition: all 0.2s var(--transition-smooth);
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        .mobile-menu.active a {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .mobile-menu.active a:nth-child(1) { transition-delay: 0.1s; }
+        .mobile-menu.active a:nth-child(2) { transition-delay: 0.15s; }
+        .mobile-menu.active a:nth-child(3) { transition-delay: 0.2s; }
+        .mobile-menu.active a:nth-child(4) { transition-delay: 0.25s; }
+        .mobile-menu.active a:nth-child(5) { transition-delay: 0.3s; }
+
+        .mobile-menu a:hover {
+            color: var(--gradient-blue);
+            text-shadow: 0 0 10px rgba(0, 113, 227, 0.5);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 24px 60px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-content {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: clamp(44px, 7vw, 60px);
+            font-weight: 700;
+            margin-bottom: 14px;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.03em;
+            text-shadow: 0 0 40px rgba(59, 130, 246, 0.2);
+            animation: fadeInUp 1.2s cubic-bezier(0.4,0,0.2,1);
+        }
+        .hero .subheadline {
+            font-size: 18px;
+            color: var(--text-tertiary);
+            font-weight: 500;
+            margin-bottom: 18px;
+            font-family: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            letter-spacing: 0.03em;
+        }
+        .hero p.hero-desc {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 42px;
+            max-width: 580px;
+            margin-left: auto;
+            margin-right: auto;
+            animation: fadeInUp 1.5s 0.2s both;
+        }
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 20px 56px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #FFFFFF;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(30px) saturate(180%);
+            box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            outline: none;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: all 500ms var(--transition-smooth);
+            position: relative;
+            margin-bottom: 12px;
+            animation: fadeInUp 1.85s 0.15s both;
+            overflow: hidden;
+        }
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        .btn-primary:hover {
+            transform: scale(1.03);
+            box-shadow: 0 12px 48px rgba(59, 130, 246, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.25);
+            filter: brightness(1.15);
+        }
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+        .btn-primary .arrow {
+            transition: transform 0.5s var(--transition-smooth);
+            display: inline-block;
+        }
+        .btn-primary:hover .arrow {
+            transform: translateX(4px);
+        }
+        .btn-secondary {
+            display: inline-block;
+            padding: 14px 36px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            background: transparent;
+            border: 2px solid;
+            border-image: var(--gradient-primary) 1;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.25s, color 0.20s, box-shadow 0.20s;
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+        .btn-secondary:hover {
+            background: var(--gradient-primary);
+            color: #fff;
+            box-shadow: 0 2px 16px 0 #06B6D4, 0 2px 64px 0 #8B5CF6;
+        }
+
+        /* Section Base Styles */
+        section {
+            padding: 120px 32px;
+            max-width: 1400px;
+            margin: 0 auto;
+            border-top: none;
+            position: relative;
+            z-index: 1;
+            transition: opacity 0.6s ease;
+        }
+
+        section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.03), transparent);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: clamp(32px, 5vw, 40px);
+            font-weight: 600;
+            margin-bottom: 12px;
+            letter-spacing: -0.01em;
+        }
+
+        .section-title.gradient {
+            text-shadow: 0 0 40px rgba(59, 130, 246, 0.3);
+        }
+
+
+
+        .section-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            font-weight: 400;
+            margin-bottom: 16px;
+        }
+
+        .section-description {
+            font-size: 15.5px;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            max-width: 640px;
+            margin: 0 auto 28px;
+        }
+        .btn-outline {
+            display: inline-block;
+            padding: 12px 32px;
+            font-size: 16px;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.85);
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.35);
+            color: #fff;
+            transform: scale(1.02);
+        }
+
+        /* Testimonials Section */
+        .testimonials {
+            padding: 80px 0;
+            overflow: hidden;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .testimonials-title {
+            font-size: clamp(24px, 4vw, 32px);
+            font-weight: 600;
+            text-align: center;
+            letter-spacing: 0.08em;
+            margin-bottom: 40px;
+            color: var(--text-primary);
+            padding: 0 24px;
+        }
+
+        .testimonials-scroll-container {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 10px 24px 20px;
+            scroll-behavior: smooth;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .testimonials-scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .testimonial-card {
+            min-width: 340px;
+            max-width: 340px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 32px;
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(60px) saturate(180%);
+            transition: all 400ms var(--transition-standard);
+            scroll-snap-align: start;
+            flex-shrink: 0;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        .testimonial-card:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(59, 130, 246, 0.2);
+            box-shadow: 0 12px 48px rgba(59, 130, 246, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transform: translateY(-6px);
+        }
+
+        .testimonial-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .testimonial-info h3 {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .testimonial-tier {
+            font-size: 12px;
+            color: #06B6D4;
+            font-weight: 400;
+        }
+
+        .testimonial-quote {
+            font-style: italic;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .testimonial-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 8px;
+        }
+
+        .testimonial-location {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .testimonial-uid {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* Exchanges Section */
+        .exchanges {
+            padding: 80px 0;
+            overflow: hidden;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .exchanges-scroll-container {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 10px 24px 20px;
+            scroll-behavior: smooth;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .exchanges-scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .exchange-card {
+            min-width: 320px;
+            max-width: 320px;
+            background: var(--glass-surface);
+            border: 1px solid var(--glass-border);
+            padding: 28px;
+            border-radius: var(--radius-card);
+            backdrop-filter: blur(40px) saturate(180%);
+            transition: all 400ms var(--transition-smooth);
+            scroll-snap-align: start;
+            flex-shrink: 0;
+        }
+        .exchange-card:hover {
+            background: var(--glass-surface-hover);
+            border-color: rgba(139, 92, 246, 0.3);
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.2);
+            transform: translateY(-4px);
+        }
+        
+        .exchange-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .exchange-description {
+            font-size: 14px;
+            color: #94A3B8;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+        
+        .exchange-stats {
+            font-size: 13px;
+            color: #64748B;
+            line-height: 1.6;
+        }
+
+        /* Why Choose Section */
+        .why-choose-section {
+            padding: 100px 0;
+            overflow: hidden;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .why-scroll-container {
+            display: flex;
+            gap: 24px;
+            overflow-x: auto;
+            padding: 10px 24px 20px;
+            scroll-behavior: smooth;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .why-scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .why-card {
+            min-width: 320px;
+            max-width: 320px;
+            background: var(--glass-surface);
+            border: 1px solid var(--glass-border);
+            padding: 32px;
+            border-radius: var(--radius-card);
+            backdrop-filter: blur(40px) saturate(180%);
+            transition: all 400ms var(--transition-smooth);
+            scroll-snap-align: start;
+            flex-shrink: 0;
+        }
+
+        .why-card:hover {
+            background: var(--glass-surface-hover);
+            border-color: rgba(34, 211, 238, 0.3);
+            box-shadow: 0 8px 32px rgba(34, 211, 238, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .why-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: var(--cyan-bright);
+            margin-bottom: 20px;
+            background: rgba(34, 211, 238, 0.1);
+            border-radius: 12px;
+        }
+
+        .why-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .why-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .learn-more {
+            color: var(--blue-bright);
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 300ms var(--transition-smooth);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .learn-more:hover {
+            color: #93C5FD;
+            text-shadow: 0 0 20px rgba(96, 165, 250, 0.4);
+        }
+
+        .learn-more::after {
+            content: '→';
+            transition: transform 300ms var(--transition-smooth);
+        }
+
+        .learn-more:hover::after {
+            transform: translateX(4px);
+        }
+
+        /* Security Section */
+        .security-section {
+            padding: 100px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            z-index: 1;
+        }
+        .security-badges {
+            max-width: 680px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .security-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            border-radius: 40px;
+            background: var(--glass-surface);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(40px) saturate(150%);
+            transition: all 400ms var(--transition-smooth);
+            position: relative;
+            height: 48px;
+        }
+        .security-badge:hover {
+            background: var(--glass-surface-hover);
+            border-color: rgba(34, 211, 238, 0.4);
+            transform: scale(1.02);
+            box-shadow: 0 4px 20px rgba(34, 211, 238, 0.15);
+        }
+        .security-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+        .security-badge:hover .security-icon {
+            opacity: 1;
+        }
+        .security-text {
+            color: #E2E8F0;
+            font-size: 14px;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        /* Content Sections with Horizontal Cards */
+        .content-section {
+            padding: 100px 0;
+            overflow: hidden;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .horizontal-scroll {
+            display: flex;
+            gap: 24px;
+            overflow-x: auto;
+            padding: 10px 24px 20px;
+            scroll-behavior: smooth;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .horizontal-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tier-card,
+        .team-card,
+        .ambassador-card {
+            min-width: 320px;
+            max-width: 320px;
+            background: var(--glass-surface);
+            border: 1px solid var(--glass-border);
+            padding: 32px;
+            border-radius: var(--radius-card);
+            backdrop-filter: blur(40px) saturate(180%);
+            transition: all 400ms var(--transition-smooth);
+            scroll-snap-align: start;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tier-card:hover,
+        .team-card:hover,
+        .ambassador-card:hover {
+            background: var(--glass-surface-hover);
+            transform: translateY(-4px);
+        }
+
+        .tier-card:hover {
+            border-color: rgba(96, 165, 250, 0.3);
+            box-shadow: 0 8px 32px rgba(96, 165, 250, 0.2);
+        }
+
+        .team-card:hover {
+            border-color: rgba(139, 92, 246, 0.3);
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.2);
+        }
+
+        .ambassador-card:hover {
+            border-color: rgba(168, 139, 250, 0.3);
+            box-shadow: 0 8px 32px rgba(168, 139, 250, 0.2);
+        }
+
+        .tier-badge {
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--blue-bright), var(--cyan-bright));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+        }
+
+        .tier-return {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--cyan-bright);
+            margin-bottom: 8px;
+        }
+
+        .tier-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .tier-info {
+            flex: 1;
+            margin-bottom: 20px;
+        }
+
+        .tier-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--text-tertiary);
+            line-height: 1.6;
+        }
+
+        .tier-item::before {
+            content: '•';
+            color: var(--blue-bright);
+            font-size: 16px;
+        }
+
+        .team-gen {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .team-commission {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--purple-bright), var(--blue-bright));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+        }
+
+        .team-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        .star-rating {
+            font-size: 28px;
+            color: #FFC107;
+            margin-bottom: 16px;
+            letter-spacing: 4px;
+        }
+
+        .ambassador-salary {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--purple-bright);
+            margin-bottom: 12px;
+        }
+
+        .ambassador-req {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(30px);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 36px 40px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            position: relative;
+            z-index: 1;
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+        .footer-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .footer-logo {
+            font-size: 18px;
+            font-weight: 600;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.01em;
+        }
+        .footer-links {
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+        .footer-links a {
+            color: #94A3B8;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s;
+            padding: 0;
+        }
+        .footer-links a:hover {
+            color: #FFFFFF;
+        }
+        .footer-links .separator {
+            color: #475569;
+            margin: 0 20px;
+        }
+        .footer-copyright {
+            color: #64748B;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        /* Ambassador Panel Styles */
+        .ambassador-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 300ms ease;
+        }
+
+        .ambassador-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .ambassador-panel {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 90%;
+            max-width: 900px;
+            max-height: 85vh;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(70px) saturate(180%);
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 60px rgba(139, 92, 246, 0.1);
+            padding: 40px;
+            z-index: 10001;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 400ms cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+        }
+
+        .ambassador-panel.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .ambassador-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 200ms ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .ambassador-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #FFFFFF;
+        }
+
+        .ambassador-panel-header {
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .ambassador-panel-header h2 {
+            font-size: 28px;
+            font-weight: 600;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .ambassador-panel-header p {
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+
+        .ambassador-panel-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .ambassador-level {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 28px;
+            transition: all 400ms var(--transition-standard);
+            backdrop-filter: blur(30px);
+        }
+
+        .ambassador-level:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(168, 139, 250, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 48px rgba(168, 139, 250, 0.15);
+        }
+
+        .level-stars {
+            font-size: 24px;
+            color: #FFC107;
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+        }
+
+        .level-salary {
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--purple-bright);
+            margin-bottom: 12px;
+        }
+
+        .level-requirements {
+            font-size: 14px;
+            color: var(--text-tertiary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .level-benefits {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Live Statistics Section */
+        .stats-section {
+            padding: 100px 32px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 32px;
+            padding: 40px 32px;
+            text-align: center;
+            backdrop-filter: blur(60px) saturate(180%);
+            transition: all 400ms var(--transition-standard);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--cyan-bright), var(--blue-bright), var(--purple-bright));
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(59, 130, 246, 0.2);
+            transform: translateY(-6px);
+            box-shadow: 0 12px 48px rgba(59, 130, 246, 0.15);
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: 700;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 15px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .stat-suffix {
+            font-size: 14px;
+            color: var(--text-tertiary);
+            font-weight: 600;
+        }
+
+        /* Timeline Section */
+        .timeline-section {
+            padding: 100px 0;
+            overflow: hidden;
+        }
+
+        .timeline-scroll {
+            display: flex;
+            gap: 32px;
+            overflow-x: auto;
+            padding: 20px 32px 40px;
+            scroll-behavior: smooth;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .timeline-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .timeline-item {
+            min-width: 280px;
+            max-width: 280px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 32px;
+            backdrop-filter: blur(60px) saturate(180%);
+            transition: all 400ms var(--transition-standard);
+            scroll-snap-align: start;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -16px;
+            top: 50%;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--cyan-bright);
+            box-shadow: 0 0 20px var(--cyan-bright);
+            transform: translateY(-50%);
+        }
+
+        .timeline-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(34, 211, 238, 0.2);
+            transform: translateY(-6px);
+            box-shadow: 0 12px 48px rgba(34, 211, 238, 0.15);
+        }
+
+        .timeline-year {
+            font-size: 32px;
+            font-weight: 700;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        .timeline-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .timeline-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            section {
+                padding: 60px 20px;
+            }
+            .content-section {
+                padding: 60px 20px;
+            }
+            .mobile-menu {
+                width: 100%;
+                padding: 70px 24px 24px;
+            }
+            .section-header {
+                margin-bottom: 30px;
+            }
+            .testimonial-card {
+                min-width: 280px;
+                max-width: 280px;
+                padding: 16px;
+            }
+            .exchange-card {
+                min-width: 280px;
+                max-width: 280px;
+                padding: 18px;
+            }
+
+            .footer {
+                padding: 32px 24px;
+            }
+            .footer-row {
+                flex-direction: column;
+                gap: 16px;
+            }
+            .footer-links {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .footer-links .separator {
+                display: none;
+            }
+            .footer-copyright {
+                text-align: center;
+            }
+            .btn-primary {
+                padding: 18px 44px;
+                font-size: 16px;
+            }
+            .ambassador-panel {
+                width: 95%;
+                padding: 28px 20px;
+            }
+            .ambassador-panel-content {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .stat-card {
+                padding: 32px 24px;
+            }
+            .footer {
+                padding: 40px 24px;
+            }
+            .security-badges {
+                max-width: 100%;
+                grid-template-columns: 1fr;
+            }
+            .security-badge {
+                padding: 12px 18px;
+                gap: 10px;
+                height: 48px;
+            }
+            .security-text {
+                font-size: 13px;
+            }
+        }
+        @media (max-width: 480px) {
+            .hero {
+                padding: 90px 20px 50px;
+            }
+            .testimonial-card {
+                min-width: 260px;
+                max-width: 260px;
+            }
+            .exchange-card {
+                min-width: 260px;
+                max-width: 260px;
+            }
+            .btn-primary {
+                padding: 14px 36px;
+                font-size: 17px;
+            }
+        }
+
+        /* Support System Views */
+        .support-view {
+            display: none;
+            animation: fadeIn 300ms ease;
+        }
+        .support-view.active {
+            display: block;
+        }
+        .support-back {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #94A3B8;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 16px;
+            transition: color 0.2s;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+        .support-back:hover {
+            color: #FFFFFF;
+        }
+        .support-view-title {
+            font-size: 20px;
+            font-weight: 500;
+            color: #FFFFFF;
+            margin-bottom: 20px;
+        }
+
+        /* Live Chat */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 420px;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .chat-message {
+            display: flex;
+            flex-direction: column;
+            max-width: 75%;
+        }
+        .chat-message.support {
+            align-self: flex-start;
+        }
+        .chat-message.user {
+            align-self: flex-end;
+        }
+        .chat-bubble {
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .chat-message.support .chat-bubble {
+            background: rgba(59, 130, 246, 0.15);
+            color: #E2E8F0;
+        }
+        .chat-message.user .chat-bubble {
+            background: rgba(139, 92, 246, 0.15);
+            color: #E2E8F0;
+        }
+        .chat-timestamp {
+            font-size: 11px;
+            color: #64748B;
+            margin-top: 4px;
+            padding: 0 4px;
+        }
+        .chat-input-area {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+        }
+        .chat-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #FFFFFF;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .chat-input:focus {
+            border-color: #06B6D4;
+        }
+        .chat-input::placeholder {
+            color: #64748B;
+        }
+        .chat-send-btn {
+            width: 44px;
+            height: 44px;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .chat-send-btn:hover {
+            background: rgba(6, 182, 212, 0.1);
+            border-color: #06B6D4;
+        }
+        .chat-send-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: #06B6D4;
+        }
+
+        /* Forms */
+        .support-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-label {
+            font-size: 13px;
+            color: #94A3B8;
+            font-weight: 500;
+        }
+        .form-input,
+        .form-textarea,
+        .form-select {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: #FFFFFF;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            border-color: #06B6D4;
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+        }
+        .form-input::placeholder,
+        .form-textarea::placeholder {
+            color: #64748B;
+        }
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .form-select {
+            cursor: pointer;
+        }
+        .form-submit {
+            background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+            border: none;
+            border-radius: 10px;
+            padding: 14px 32px;
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+        .form-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        .form-info {
+            font-size: 13px;
+            color: #94A3B8;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        .form-success {
+            background: rgba(6, 182, 212, 0.15);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 10px;
+            padding: 16px;
+            color: #06B6D4;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        /* FAQ */
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .faq-item {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 16px 0;
+        }
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            gap: 12px;
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: left;
+            padding: 0;
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .faq-question:hover {
+            color: #06B6D4;
+        }
+        .faq-chevron {
+            flex-shrink: 0;
+            transition: transform 0.3s;
+            color: #06B6D4;
+        }
+        .faq-item.active .faq-chevron {
+            transform: rotate(180deg);
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            color: #94A3B8;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .faq-item.active .faq-answer {
+            max-height: 500px;
+            margin-top: 12px;
+        }
+
+        /* Documentation */
+        .docs-content {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+        .docs-section {
+            margin-bottom: 32px;
+        }
+        .docs-section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #FFFFFF;
+            margin-bottom: 12px;
+        }
+        .docs-text {
+            font-size: 14px;
+            color: #E2E8F0;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        .docs-list {
+            list-style: none;
+            padding-left: 0;
+            margin: 12px 0;
+        }
+        .docs-list li {
+            font-size: 14px;
+            color: #94A3B8;
+            line-height: 1.8;
+            padding-left: 20px;
+            position: relative;
+        }
+        .docs-list li:before {
+            content: "•";
+            color: #06B6D4;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Scrollbar styling */
+        .chat-messages::-webkit-scrollbar,
+        .support-form::-webkit-scrollbar,
+        .faq-list::-webkit-scrollbar,
+        .docs-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-messages::-webkit-scrollbar-track,
+        .support-form::-webkit-scrollbar-track,
+        .faq-list::-webkit-scrollbar-track,
+        .docs-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+        }
+        .chat-messages::-webkit-scrollbar-thumb,
+        .support-form::-webkit-scrollbar-thumb,
+        .faq-list::-webkit-scrollbar-thumb,
+        .docs-content::-webkit-scrollbar-thumb {
+            background: rgba(6, 182, 212, 0.3);
+            border-radius: 10px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Assistance Chat System */
+        .assistance-button {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(59, 130, 246, 0.2);
+            backdrop-filter: blur(20px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
+            transition: all 400ms var(--transition-smooth);
+            z-index: 9998;
+        }
+
+        .assistance-button:hover {
+            transform: scale(1.05);
+            background: rgba(59, 130, 246, 0.3);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 40px rgba(59, 130, 246, 0.5);
+        }
+
+        .assistance-button svg {
+            width: 28px;
+            height: 28px;
+            color: #FFFFFF;
+        }
+
+        .assistance-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(6px);
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 250ms ease;
+        }
+
+        .assistance-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .assistance-panel {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 380px;
+            max-width: 90vw;
+            max-height: 600px;
+            background: rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(70px) saturate(180%);
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 60px rgba(59, 130, 246, 0.1);
+            padding: 28px;
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 350ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .assistance-panel.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .assistance-header {
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .assistance-title {
+            font-size: 22px;
+            font-weight: 500;
+            color: #FFFFFF;
+            margin-bottom: 4px;
+        }
+
+        .assistance-subtitle {
+            font-size: 13px;
+            color: #94A3B8;
+            font-weight: 400;
+        }
+
+        .assistance-close {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            color: #94A3B8;
+            font-size: 20px;
+            cursor: pointer;
+            transition: color 200ms ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .assistance-close:hover {
+            color: #FFFFFF;
+        }
+
+        .assistance-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .assistance-main {
+            display: block;
+        }
+        .assistance-main.hidden {
+            display: none;
+        }
+
+        .assistance-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 400ms var(--transition-standard);
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .assistance-option:hover {
+            background: var(--glass-surface-hover);
+            border-color: rgba(59, 130, 246, 0.3);
+            transform: translateX(4px);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.15);
+        }
+
+        .assistance-option:hover .assistance-icon svg {
+            filter: brightness(1.2);
+        }
+
+        .assistance-icon {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .assistance-icon svg {
+            width: 20px;
+            height: 20px;
+            transition: filter 300ms ease;
+        }
+
+        .assistance-text {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 15px;
+            font-weight: 400;
+            flex: 1;
+        }
+
+        @media (max-width: 768px) {
+            .assistance-button {
+                width: 56px;
+                height: 56px;
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .assistance-button svg {
+                width: 26px;
+                height: 26px;
+            }
+
+            .assistance-panel {
+                width: calc(100% - 32px);
+                max-width: 90vw;
+                padding: 24px;
+            }
+
+            .assistance-title {
+                font-size: 20px;
+            }
+
+            .assistance-subtitle {
+                font-size: 12px;
+            }
+
+            .assistance-option {
+                padding: 14px 16px;
+            }
+
+            .assistance-text {
+                font-size: 15px;
+            }
+
+            .assistance-icon svg {
+                width: 22px;
+                height: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 1. NAVIGATION BAR -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+    <nav class="nav">
+        <div class="nav-container">
+            <div class="logo">AlphaAi</div>
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#hero">Platform</a>
+        <a href="#membership">Membership</a>
+        <a href="#team">Team</a>
+        <a href="#ambassador">Ambassador</a>
+        <a href="#why-choose">Support</a>
+    </div>
+
+    <!-- 2. HERO SECTION -->
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <h1>Next-Generation AI Trading</h1>
+            <div class="subheadline">Powered by quantum algorithms analyzing 10+ exchanges simultaneously for optimal grid trading performance</div>
+            <p class="hero-desc">Automated, data-driven investments. Unlock scalable daily returns. Ready for the future of trading?</p>
+            <button class="btn-primary" id="startButton">
+                <span>Start Trading Now</span>
+                <span class="arrow">→</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- 3. TESTIMONIALS SECTION -->
+    <section class="testimonials" id="testimonials">
+        <h2 class="testimonials-title">WHAT OUR USERS SAY</h2>
+        <div class="testimonials-scroll-container">
+            <div class="testimonial-card">
+                <div class="testimonial-header">
+                    <div class="avatar">MR</div>
+                    <div class="testimonial-info">
+                        <h3>Marco Rossi</h3>
+                        <p class="testimonial-tier">T5 Member</p>
+                    </div>
+                </div>
+                <p class="testimonial-quote">&quot;Consistent 2.8% daily returns. Scaled from T3 to T5 in 6 months.&quot;</p>
+                <div class="testimonial-footer">
+                    <span class="testimonial-location">
+                        <span>🇮🇹</span>
+                        <span>Italy</span>
+                    </span>
+                    <span class="testimonial-uid">UID 274***</span>
+                </div>
+            </div>
+
+            <div class="testimonial-card">
+                <div class="testimonial-header">
+                    <div class="avatar">SB</div>
+                    <div class="testimonial-info">
+                        <h3>Sarah Bennett</h3>
+                        <p class="testimonial-tier">5★ Ambassador</p>
+                    </div>
+                </div>
+                <p class="testimonial-quote">&quot;$12K/month as 5-Star Ambassador. Incredible earning structure.&quot;</p>
+                <div class="testimonial-footer">
+                    <span class="testimonial-location">
+                        <span>🇬🇧</span>
+                        <span>UK</span>
+                    </span>
+                    <span class="testimonial-uid">UID 189***</span>
+                </div>
+            </div>
+
+            <div class="testimonial-card">
+                <div class="testimonial-header">
+                    <div class="avatar">CW</div>
+                    <div class="testimonial-info">
+                        <h3>Chen Wei</h3>
+                        <p class="testimonial-tier">T6 VIP</p>
+                    </div>
+                </div>
+                <p class="testimonial-quote">&quot;4.6% daily. Portfolio grew 400% in 8 months.&quot;</p>
+                <div class="testimonial-footer">
+                    <span class="testimonial-location">
+                        <span>🇸🇬</span>
+                        <span>Singapore</span>
+                    </span>
+                    <span class="testimonial-uid">UID 523***</span>
+                </div>
+            </div>
+
+            <div class="testimonial-card">
+                <div class="testimonial-header">
+                    <div class="avatar">EJ</div>
+                    <div class="testimonial-info">
+                        <h3>Emma Johnson</h3>
+                        <p class="testimonial-tier">T4 Member</p>
+                    </div>
+                </div>
+                <p class="testimonial-quote">&quot;Intuitive platform with outstanding support and accurate returns.&quot;</p>
+                <div class="testimonial-footer">
+                    <span class="testimonial-location">
+                        <span>🇺🇸</span>
+                        <span>USA</span>
+                    </span>
+                    <span class="testimonial-uid">UID 847***</span>
+                </div>
+            </div>
+
+            <div class="testimonial-card">
+                <div class="testimonial-header">
+                    <div class="avatar">YT</div>
+                    <div class="testimonial-info">
+                        <h3>Yuki Tanaka</h3>
+                        <p class="testimonial-tier">3★ Ambassador</p>
+                    </div>
+                </div>
+                <p class="testimonial-quote">&quot;Transparent commission structure. Building my team is rewarding.&quot;</p>
+                <div class="testimonial-footer">
+                    <span class="testimonial-location">
+                        <span>🇯🇵</span>
+                        <span>Japan</span>
+                    </span>
+                    <span class="testimonial-uid">UID 392***</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. TRUSTED EXCHANGES SECTION -->
+    <section class="exchanges" id="exchanges">
+        <div class="section-header">
+            <h2 class="section-title">Trusted Exchanges</h2>
+            <p class="section-subtitle">Integrated with leading platforms</p>
+        </div>
+        <div class="exchanges-scroll-container">
+            <div class="exchange-card">
+                <h3 class="exchange-name">Binance</h3>
+                <p class="exchange-description">World's largest crypto exchange</p>
+                <p class="exchange-stats">400M+ users &bull; $76B daily volume</p>
+            </div>
+            <div class="exchange-card">
+                <h3 class="exchange-name">Coinbase</h3>
+                <p class="exchange-description">US publicly-traded exchange</p>
+                <p class="exchange-stats">110M+ users &bull; SEC regulated</p>
+            </div>
+            <div class="exchange-card">
+                <h3 class="exchange-name">Kraken</h3>
+                <p class="exchange-description">Trusted since 2011</p>
+                <p class="exchange-stats">9M+ users &bull; Bank-level security</p>
+            </div>
+            <div class="exchange-card">
+                <h3 class="exchange-name">Bybit</h3>
+                <p class="exchange-description">Leading derivatives platform</p>
+                <p class="exchange-stats">100M+ users &bull; $10B volume</p>
+            </div>
+            <div class="exchange-card">
+                <h3 class="exchange-name">OKX</h3>
+                <p class="exchange-description">Global top-tier exchange</p>
+                <p class="exchange-stats">50M+ users &bull; 340+ coins</p>
+            </div>
+            <div class="exchange-card">
+                <h3 class="exchange-name">KuCoin</h3>
+                <p class="exchange-description">People's exchange</p>
+                <p class="exchange-stats">30M+ users &bull; 700+ assets</p>
+            </div>
+            <div class="exchange-card">
+                <h3 class="exchange-name">Bitfinex</h3>
+                <p class="exchange-description">Professional trading platform</p>
+                <p class="exchange-stats">Deep liquidity &bull; Margin trading</p>
+            </div>
+            <div class="exchange-card">
+                <h3 class="exchange-name">Gate.io</h3>
+                <p class="exchange-description">Comprehensive crypto gateway</p>
+                <p class="exchange-stats">1,700+ coins &bull; 10M+ users</p>
+            </div>
+            <div class="exchange-card">
+                <h3 class="exchange-name">Crypto.com</h3>
+                <p class="exchange-description">Mainstream crypto platform</p>
+                <p class="exchange-stats">250M+ users &bull; Visa card</p>
+            </div>
+            <div class="exchange-card">
+                <h3 class="exchange-name">Huobi</h3>
+                <p class="exchange-description">Established global exchange</p>
+                <p class="exchange-stats">Since 2013 &bull; 500+ markets</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. WHY CHOOSE ALPHAAI SECTION -->
+    <section class="why-choose-section" id="why-choose">
+        <div class="section-header">
+            <h2 class="section-title gradient">Why Choose AlphaAi</h2>
+            <p class="section-subtitle">Reliability, Transparency, Innovation, Security</p>
+            <p class="section-description">Compliant with SEC (USA), MiCA (EU), VASP (Singapore)</p>
+        </div>
+        <div class="why-scroll-container">
+            <div class="why-card">
+                <div class="why-icon">◆</div>
+                <h3 class="why-title">Reliability</h3>
+                <p class="why-description">SEC, MiCA, and VASP compliant. MSB registered, FinCEN compliant since 2020. Trusted by thousands worldwide.</p>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+            <div class="why-card">
+                <div class="why-icon">○</div>
+                <h3 class="why-title">Transparency</h3>
+                <p class="why-description">Real-time blockchain tracking, no hidden fees. Every transaction visible and auditable. Complete clarity.</p>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+            <div class="why-card">
+                <div class="why-icon">△</div>
+                <h3 class="why-title">Innovation</h3>
+                <p class="why-description">AI algorithms analyzing 10+ exchanges simultaneously. Quantum grid trading for optimal returns.</p>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+            <div class="why-card">
+                <div class="why-icon">◐</div>
+                <h3 class="why-title">24/7 Support</h3>
+                <p class="why-description">Expert team available via live chat, email, and Telegram. Response within minutes, any time.</p>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+            <div class="why-card">
+                <div class="why-icon">■</div>
+                <h3 class="why-title">Security</h3>
+                <p class="why-description">Zero hacks since launch. ISO certified security. Cold storage and bank-level protection protocols.</p>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. SECURITY & COMPLIANCE SECTION -->
+    <section class="security-section" id="security">
+        <div class="section-header">
+            <h2 class="section-title gradient">Security &amp; Compliance</h2>
+            <p class="section-subtitle">Regulated and certified for your protection</p>
+        </div>
+        <div class="security-badges">
+            <div class="security-badge">
+                <div class="security-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#06B6D4" stroke-width="2.5">
+                        <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span class="security-text">MSB Registered</span>
+            </div>
+            <div class="security-badge">
+                <div class="security-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#06B6D4" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span class="security-text">FinCEN Compliant</span>
+            </div>
+            <div class="security-badge">
+                <div class="security-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#06B6D4" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span class="security-text">No Hacks Since Launch</span>
+            </div>
+            <div class="security-badge">
+                <div class="security-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#06B6D4" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span class="security-text">ISO Certified Security</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. MEMBERSHIP TIERS SECTION -->
+    <section class="content-section" id="membership">
+        <div class="section-header">
+            <h2 class="section-title gradient">Membership Tiers</h2>
+            <p class="section-subtitle">Scale your returns and unlock your capital's potential</p>
+            <p class="section-description">Progressive T1-T6 system with increasing returns, capacity, and withdrawal limits</p>
+        </div>
+        <div class="horizontal-scroll">
+            <div class="tier-card">
+                <div class="tier-badge">T1</div>
+                <div class="tier-return">1.8-2.0%</div>
+                <div class="tier-label">Daily Return</div>
+                <div class="tier-info">
+                    <div class="tier-item">Withdrawal Limit: 500 USDT</div>
+                    <div class="tier-item">Minimum: 100 USDT</div>
+                    <div class="tier-item">Perfect for beginners</div>
+                </div>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+            <div class="tier-card">
+                <div class="tier-badge">T2</div>
+                <div class="tier-return">2.4-2.6%</div>
+                <div class="tier-label">Daily Return</div>
+                <div class="tier-info">
+                    <div class="tier-item">Withdrawal Limit: 1,000 USDT</div>
+                    <div class="tier-item">Requirements: 5 direct + 12 network</div>
+                    <div class="tier-item">Higher commissions</div>
+                </div>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+            <div class="tier-card">
+                <div class="tier-badge">T3</div>
+                <div class="tier-return">2.8-3.2%</div>
+                <div class="tier-label">Daily Return</div>
+                <div class="tier-info">
+                    <div class="tier-item">Withdrawal Limit: 3,000 USDT</div>
+                    <div class="tier-item">Requirements: 20 direct + stable network</div>
+                    <div class="tier-item">Premium features</div>
+                </div>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+            <div class="tier-card">
+                <div class="tier-badge">T4</div>
+                <div class="tier-return">3.1-3.6%</div>
+                <div class="tier-label">Daily Return</div>
+                <div class="tier-info">
+                    <div class="tier-item">Withdrawal Limit: 5,000 USDT</div>
+                    <div class="tier-item">Requirements: 35 A + 120 B/C</div>
+                    <div class="tier-item">VIP support access</div>
+                </div>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+            <div class="tier-card">
+                <div class="tier-badge">T5</div>
+                <div class="tier-return">3.8-4.2%</div>
+                <div class="tier-label">Daily Return</div>
+                <div class="tier-info">
+                    <div class="tier-item">Withdrawal Limit: 10,000 USDT</div>
+                    <div class="tier-item">Requirements: 150 A + 580 B/C</div>
+                    <div class="tier-item">Elite benefits</div>
+                </div>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+            <div class="tier-card">
+                <div class="tier-badge">T6</div>
+                <div class="tier-return">4.1-4.6%</div>
+                <div class="tier-label">Daily Return</div>
+                <div class="tier-info">
+                    <div class="tier-item">Withdrawal Limit: 30,000 USDT</div>
+                    <div class="tier-item">National/global leadership</div>
+                    <div class="tier-item">Maximum rewards</div>
+                </div>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. TEAM EARNINGS SECTION -->
+    <section class="content-section" id="team">
+        <div class="section-header">
+            <h2 class="section-title gradient">Team Earnings</h2>
+            <p class="section-subtitle">Build your network, multiply profits, create passive income</p>
+            <p class="section-description">TUX values collaboration &mdash; every member activity generates recurring commissions across three depth levels</p>
+        </div>
+        <div class="horizontal-scroll">
+            <div class="team-card">
+                <div class="team-gen">Generation A</div>
+                <div class="team-commission">12-20%</div>
+                <p class="team-desc">Direct invites. Highest commission rate for your personally referred members. Build your first line and earn immediately.</p>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+            <div class="team-card">
+                <div class="team-gen">Generation B</div>
+                <div class="team-commission">4-8%</div>
+                <p class="team-desc">Second generation. Earn from your team's referrals. Exponential growth potential as your network expands.</p>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+            <div class="team-card">
+                <div class="team-gen">Generation C</div>
+                <div class="team-commission">2-5%</div>
+                <p class="team-desc">Third generation. Passive income from deep network activity. Long-term recurring revenue stream.</p>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+            <div class="team-card">
+                <div class="team-gen">10-Day Challenge</div>
+                <div class="team-commission">Bonus</div>
+                <p class="team-desc">Special rewards program. Meet targets within 10 days for additional bonuses and accelerated tier progression.</p>
+                <a href="#" class="learn-more">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. AMBASSADOR PROGRAM SECTION (UNIFIED) -->
+    <section class="content-section" id="ambassador">
+        <div class="section-header">
+            <h2 class="section-title gradient">Ambassador Program</h2>
+            <p class="section-subtitle">Transform your network into guaranteed income</p>
+            <p class="section-description">Become a brand leader with monthly guaranteed salaries from $500 to $10,000. Build your network, coordinate growth, assist new members, and unlock elite benefits at each star level.</p>
+            <button class="btn-outline" id="exploreAmbassadorBtn">Explore Program →</button>
+        </div>
+    </section>
+
+    <!-- Ambassador Expandable Panel -->
+    <div class="ambassador-overlay" id="ambassadorOverlay"></div>
+    <div class="ambassador-panel" id="ambassadorPanel">
+        <button class="ambassador-close" id="ambassadorClose">✕</button>
+        <div class="ambassador-panel-header">
+            <h2>Ambassador Star Levels</h2>
+            <p>Progressive earning structure with guaranteed monthly salaries</p>
+        </div>
+        <div class="ambassador-panel-content">
+            <div class="ambassador-level">
+                <div class="level-stars">★</div>
+                <div class="level-salary">$500-700</div>
+                <div class="level-requirements">30 A + 180 B/C members</div>
+                <div class="level-benefits">Entry level • Monthly salary • Basic benefits</div>
+            </div>
+            <div class="ambassador-level">
+                <div class="level-stars">★★</div>
+                <div class="level-salary">$700-1,000</div>
+                <div class="level-requirements">50 A + 250 B/C members</div>
+                <div class="level-benefits">Enhanced tools • Increased commissions</div>
+            </div>
+            <div class="ambassador-level">
+                <div class="level-stars">★★★</div>
+                <div class="level-salary">$1,000-1,500</div>
+                <div class="level-requirements">80 A + 400 B/C members</div>
+                <div class="level-benefits">Priority support • Exclusive training</div>
+            </div>
+            <div class="ambassador-level">
+                <div class="level-stars">★★★★</div>
+                <div class="level-salary">$1,800-2,500</div>
+                <div class="level-requirements">120 A + 900 B/C members</div>
+                <div class="level-benefits">VIP events • Advanced marketing</div>
+            </div>
+            <div class="ambassador-level">
+                <div class="level-stars">★★★★★</div>
+                <div class="level-salary">$3,500-5,000</div>
+                <div class="level-requirements">150 A + 1,500 B/C members</div>
+                <div class="level-benefits">Elite status • Maximum benefits</div>
+            </div>
+            <div class="ambassador-level">
+                <div class="level-stars">★★★★★★</div>
+                <div class="level-salary">Up to $10,000</div>
+                <div class="level-requirements">200 A + 2 Ambassadors 6★</div>
+                <div class="level-benefits">Global influence • Premium rewards</div>
+            </div>
+            <div class="ambassador-level">
+                <div class="level-stars">★★★★★★★</div>
+                <div class="level-salary">$5,000-10,000</div>
+                <div class="level-requirements">200 A + 2,000 B/C members</div>
+                <div class="level-benefits">Master ambassador • Maximum earning</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 10. LIVE STATISTICS SECTION (NEW) -->
+    <section class="stats-section" id="live-stats">
+        <div class="section-header">
+            <h2 class="section-title gradient">Live Platform Statistics</h2>
+            <p class="section-subtitle">Real-time performance metrics</p>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" data-target="125000">0</div>
+                <div class="stat-label">Active Users</div>
+                <div class="stat-suffix">+</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="450">0</div>
+                <div class="stat-label">Daily Volume</div>
+                <div class="stat-suffix">M USDT</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="328">0</div>
+                <div class="stat-label">Average Daily Return</div>
+                <div class="stat-suffix">%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="247">0</div>
+                <div class="stat-label">Countries Served</div>
+                <div class="stat-suffix">+</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 11. PERFORMANCE TIMELINE (NEW) -->
+    <section class="timeline-section" id="timeline">
+        <div class="section-header">
+            <h2 class="section-title gradient">Performance Timeline</h2>
+            <p class="section-subtitle">Our journey to excellence</p>
+        </div>
+        <div class="timeline-scroll">
+            <div class="timeline-item">
+                <div class="timeline-year">2020</div>
+                <div class="timeline-title">Platform Launch</div>
+                <div class="timeline-desc">Initial release with T1-T3 tiers</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2021</div>
+                <div class="timeline-title">10K Users</div>
+                <div class="timeline-desc">Expanded to 5 exchanges</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2022</div>
+                <div class="timeline-title">AI Upgrade</div>
+                <div class="timeline-desc">Quantum algorithms deployed</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2023</div>
+                <div class="timeline-title">50K Users</div>
+                <div class="timeline-desc">T4-T6 tiers introduced</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2024</div>
+                <div class="timeline-title">100K Users</div>
+                <div class="timeline-desc">Ambassador program launched</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2025</div>
+                <div class="timeline-title">125K+ Users</div>
+                <div class="timeline-desc">Global expansion complete</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. FOOTER -->
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-row">
+          <div class="footer-logo">AlphaAi</div>
+          <div class="footer-links">
+              <a href="#hero">Platform</a>
+              <span class="separator">|</span>
+              <a href="#membership">Membership</a>
+              <span class="separator">|</span>
+              <a href="#team">Team</a>
+              <span class="separator">|</span>
+              <a href="#ambassador">Ambassador</a>
+              <span class="separator">|</span>
+              <a href="#why-choose">Support</a>
+              <span class="separator">|</span>
+              <a href="#privacy">Privacy</a>
+              <span class="separator">|</span>
+              <a href="#terms">Terms</a>
+            </div>
+        </div>
+        <div class="footer-copyright">&copy; 2025 AlphaAi. All rights reserved.</div>
+      </div>
+    </footer>
+
+    <!-- Assistance Chat System -->
+    <div class="assistance-button" id="assistanceButton">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+    </div>
+
+    <div class="assistance-overlay" id="assistanceOverlay"></div>
+
+    <div class="assistance-panel" id="assistancePanel">
+        <div class="assistance-header">
+            <h3 class="assistance-title" id="assistanceTitle">Assistance</h3>
+            <p class="assistance-subtitle" id="assistanceSubtitle">We're here 24/7</p>
+            <button class="assistance-close" id="assistanceClose">&times;</button>
+        </div>
+        
+        <!-- Main Menu -->
+        <div class="assistance-main" id="assistanceMain">
+            <div class="assistance-options">
+            <div class="assistance-option" data-action="chat">
+                <span class="assistance-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#06B6D4" stroke-width="1.5">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span class="assistance-text">Live Chat</span>
+            </div>
+            <div class="assistance-option" data-action="email">
+                <span class="assistance-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#06B6D4" stroke-width="1.5">
+                        <rect x="3" y="5" width="18" height="14" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M3 7l9 6 9-6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span class="assistance-text">Email Support</span>
+            </div>
+            <a href="https://t.me/+5UTu3fqDZOQ0YzBk" target="_blank" class="assistance-option">
+                <span class="assistance-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#06B6D4" stroke-width="1.5">
+                        <path d="M22 2L11 13" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span class="assistance-text">Telegram Community</span>
+            </a>
+            <div class="assistance-option" data-action="faq">
+                <span class="assistance-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#06B6D4" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="10" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="17" r="0.5" fill="#06B6D4"/>
+                    </svg>
+                </span>
+                <span class="assistance-text">FAQ</span>
+            </div>
+            <div class="assistance-option" data-action="docs">
+                <span class="assistance-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#06B6D4" stroke-width="1.5">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M8 7h8M8 11h8M8 15h5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span class="assistance-text">Documentation</span>
+            </div>
+            <div class="assistance-option" data-action="contact">
+                <span class="assistance-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#06B6D4" stroke-width="1.5">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span class="assistance-text">Contact Us</span>
+            </div>
+            </div>
+        </div>
+
+        <!-- Live Chat View -->
+        <div class="support-view" id="chatView">
+            <button class="support-back" id="chatBack">← Back</button>
+            <h3 class="support-view-title">Live Chat</h3>
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="chat-message support">
+                        <div class="chat-bubble">Hello! How can we help you today?</div>
+                        <div class="chat-timestamp">Just now</div>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Type your message...">
+                    <button class="chat-send-btn" id="chatSend">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email Support View -->
+        <div class="support-view" id="emailView">
+            <button class="support-back" id="emailBack">← Back</button>
+            <h3 class="support-view-title">Email Support</h3>
+            <form class="support-form" id="emailForm">
+                <div class="form-field">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-input" placeholder="Your name" required>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" placeholder="your@email.com" required>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Subject</label>
+                    <input type="text" class="form-input" placeholder="How can we help?" required>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Message</label>
+                    <textarea class="form-textarea" placeholder="Describe your issue or question..." required></textarea>
+                </div>
+                <button type="submit" class="form-submit">Send Message</button>
+            </form>
+            <div id="emailSuccess" class="form-success" style="display: none;">Message sent successfully! We'll respond within 24 hours.</div>
+        </div>
+
+        <!-- FAQ View -->
+        <div class="support-view" id="faqView">
+            <button class="support-back" id="faqBack">← Back</button>
+            <h3 class="support-view-title">Frequently Asked Questions</h3>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>How do I get started with AlphaAi?</span>
+                        <span class="faq-chevron">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Sign up, choose your tier, connect your exchange, and let our AI start trading for you. The process takes just minutes to complete.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>What are the membership tiers?</span>
+                        <span class="faq-chevron">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>We offer T1 through T6 tiers with daily returns from 1.8% to 4.6%. Higher tiers unlock better returns and increased team commissions.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>How does the AI trading algorithm work?</span>
+                        <span class="faq-chevron">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Our quantum AI analyzes 10+ exchanges simultaneously, executing optimal grid trading strategies. It identifies arbitrage opportunities and market inefficiencies in real-time.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>What exchanges are supported?</span>
+                        <span class="faq-chevron">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>We support Binance, Coinbase, Kraken, Bybit, OKX, KuCoin, Bitfinex, Gate.io, Crypto.com, and Huobi. All connections use secure API keys.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>How do I earn from team referrals?</span>
+                        <span class="faq-chevron">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Earn commissions across 3 generations: 12-20% on direct referrals, 4-8% on second generation, 2-5% on third. Your team's success becomes your passive income.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>What is the Ambassador program?</span>
+                        <span class="faq-chevron">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Transform your activity into guaranteed monthly salaries from $180 (1-star) to $12,000 (5-star) with exclusive VIP benefits and priority support.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>How secure is my investment?</span>
+                        <span class="faq-chevron">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>We're MSB registered, FinCEN compliant, and ISO certified. Zero hacks since launch with cold storage and bank-level security protocols.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>How can I withdraw my earnings?</span>
+                        <span class="faq-chevron">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Withdrawals are processed within 24 hours to your connected wallet or exchange account. Minimum withdrawal amounts vary by tier.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documentation View -->
+        <div class="support-view" id="docsView">
+            <button class="support-back" id="docsBack">← Back</button>
+            <h3 class="support-view-title">Documentation</h3>
+            <div class="docs-content">
+                <div class="docs-section">
+                    <h4 class="docs-section-title">Getting Started</h4>
+                    <p class="docs-text">Welcome to AlphaAi. Follow these steps to begin your trading journey:</p>
+                    <ul class="docs-list">
+                        <li>Create your account and verify your identity</li>
+                        <li>Select your membership tier (T1-T6)</li>
+                        <li>Connect your exchange via secure API</li>
+                        <li>Configure your trading preferences</li>
+                        <li>Activate AI trading and monitor results</li>
+                    </ul>
+                </div>
+                <div class="docs-section">
+                    <h4 class="docs-section-title">Platform Overview</h4>
+                    <p class="docs-text">AlphaAi uses quantum algorithms to analyze market data across 10+ exchanges simultaneously. Our AI identifies optimal grid trading opportunities and executes trades automatically.</p>
+                    <p class="docs-text">Key features include real-time analytics, portfolio tracking, automated rebalancing, and comprehensive reporting.</p>
+                </div>
+                <div class="docs-section">
+                    <h4 class="docs-section-title">Membership Guide</h4>
+                    <p class="docs-text">Choose from six tiers with increasing daily returns:</p>
+                    <ul class="docs-list">
+                        <li>T1: 1.8% daily returns</li>
+                        <li>T2: 2.2% daily returns</li>
+                        <li>T3: 2.6% daily returns</li>
+                        <li>T4: 3.2% daily returns</li>
+                        <li>T5: 3.8% daily returns</li>
+                        <li>T6 VIP: 4.6% daily returns</li>
+                    </ul>
+                </div>
+                <div class="docs-section">
+                    <h4 class="docs-section-title">Team Building</h4>
+                    <p class="docs-text">Build your network and earn passive income through our three-generation commission structure. Higher tiers unlock increased commission rates.</p>
+                </div>
+                <div class="docs-section">
+                    <h4 class="docs-section-title">Ambassador Program</h4>
+                    <p class="docs-text">Qualify for guaranteed monthly salaries by achieving ambassador status. Progress from 1-star to 5-star with exclusive benefits at each level.</p>
+                </div>
+                <div class="docs-section">
+                    <h4 class="docs-section-title">Security &amp; Compliance</h4>
+                    <p class="docs-text">AlphaAi is fully regulated with MSB registration and FinCEN compliance. We implement ISO-certified security protocols, cold storage for assets, and multi-factor authentication.</p>
+                </div>
+                <div class="docs-section">
+                    <h4 class="docs-section-title">API Documentation</h4>
+                    <p class="docs-text">Connect your exchange using secure API keys with read-only permissions. We never require withdrawal permissions, ensuring your funds remain under your control.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact View -->
+        <div class="support-view" id="contactView">
+            <button class="support-back" id="contactBack">← Back</button>
+            <h3 class="support-view-title">Contact Us</h3>
+            <form class="support-form" id="contactForm">
+                <div class="form-field">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-input" placeholder="Your name" required>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" placeholder="your@email.com" required>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Phone (Optional)</label>
+                    <input type="tel" class="form-input" placeholder="+1 234 567 8900">
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Subject</label>
+                    <select class="form-select" required>
+                        <option value="">Select a topic</option>
+                        <option value="general">General Inquiry</option>
+                        <option value="technical">Technical Support</option>
+                        <option value="partnership">Partnership</option>
+                        <option value="billing">Billing Question</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Message</label>
+                    <textarea class="form-textarea" placeholder="How can we help you?" required></textarea>
+                </div>
+                <button type="submit" class="form-submit">Send Message</button>
+                <p class="form-info">Response time: Within 24 hours<br>For urgent matters, use Live Chat</p>
+            </form>
+            <div id="contactSuccess" class="form-success" style="display: none;">Thank you! We'll get back to you within 24 hours.</div>
+        </div>
+    </div>
+
+    <script>
+        // Hamburger Menu Toggle
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const menuOverlay = document.getElementById('menuOverlay');
+
+        function toggleMenu() {
+            mobileMenu.classList.toggle('active');
+            hamburger.classList.toggle('active');
+            menuOverlay.classList.toggle('active');
+            document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
+        }
+
+        hamburger.addEventListener('click', toggleMenu);
+        menuOverlay.addEventListener('click', toggleMenu);
+
+        // Close mobile menu when clicking a link
+        const menuLinks = mobileMenu.querySelectorAll('a');
+        menuLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+                hamburger.classList.remove('active');
+                menuOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            });
+        });
+
+        // Scroll Animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.testimonial-card, .exchange-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+            observer.observe(card);
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href !== '#' && document.querySelector(href)) {
+                    e.preventDefault();
+                    document.querySelector(href).scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Button: Click on Start Trading Now scrolls to membership
+        document.getElementById('startButton').addEventListener('click', function() {
+          document.getElementById('membership').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        // Ambassador Panel Toggle
+        const ambassadorBtn = document.getElementById('exploreAmbassadorBtn');
+        const ambassadorPanel = document.getElementById('ambassadorPanel');
+        const ambassadorOverlay = document.getElementById('ambassadorOverlay');
+        const ambassadorClose = document.getElementById('ambassadorClose');
+
+        function openAmbassadorPanel() {
+            ambassadorPanel.classList.add('active');
+            ambassadorOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAmbassadorPanel() {
+            ambassadorPanel.classList.remove('active');
+            ambassadorOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        ambassadorBtn.addEventListener('click', openAmbassadorPanel);
+        ambassadorClose.addEventListener('click', closeAmbassadorPanel);
+        ambassadorOverlay.addEventListener('click', closeAmbassadorPanel);
+
+        // ESC key to close ambassador panel
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (ambassadorPanel.classList.contains('active')) {
+                    closeAmbassadorPanel();
+                }
+                if (assistancePanel.classList.contains('active')) {
+                    closeAssistancePanel();
+                }
+            }
+        });
+
+        // Animated Statistics Counter
+        function animateCounter(element) {
+            const target = parseInt(element.getAttribute('data-target'));
+            const duration = 2000;
+            const step = target / (duration / 16);
+            let current = 0;
+
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                    element.textContent = target.toLocaleString();
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current).toLocaleString();
+                }
+            }, 16);
+        }
+
+        // Trigger counter animation on scroll into view
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const statNumbers = entry.target.querySelectorAll('.stat-number');
+                    statNumbers.forEach(num => {
+                        if (num.textContent === '0') {
+                            animateCounter(num);
+                        }
+                    });
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        const statsSection = document.querySelector('.stats-section');
+        if (statsSection) {
+            statsObserver.observe(statsSection);
+        }
+
+        // Assistance Chat System
+        const assistanceButton = document.getElementById('assistanceButton');
+        const assistancePanel = document.getElementById('assistancePanel');
+        const assistanceOverlay = document.getElementById('assistanceOverlay');
+        const assistanceClose = document.getElementById('assistanceClose');
+
+        function openAssistancePanel() {
+            assistancePanel.classList.add('active');
+            assistanceOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAssistancePanel() {
+            assistancePanel.classList.remove('active');
+            assistanceOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        assistanceButton.addEventListener('click', openAssistancePanel);
+        assistanceClose.addEventListener('click', closeAssistancePanel);
+        assistanceOverlay.addEventListener('click', closeAssistancePanel);
+
+
+
+        // Support System Navigation
+        const assistanceMain = document.getElementById('assistanceMain');
+        const chatView = document.getElementById('chatView');
+        const emailView = document.getElementById('emailView');
+        const faqView = document.getElementById('faqView');
+        const docsView = document.getElementById('docsView');
+        const contactView = document.getElementById('contactView');
+
+        const assistanceTitle = document.getElementById('assistanceTitle');
+        const assistanceSubtitle = document.getElementById('assistanceSubtitle');
+
+        function showView(view) {
+            // Hide all views
+            assistanceMain.classList.add('hidden');
+            chatView.classList.remove('active');
+            emailView.classList.remove('active');
+            faqView.classList.remove('active');
+            docsView.classList.remove('active');
+            contactView.classList.remove('active');
+
+            // Show selected view
+            view.classList.add('active');
+            assistanceTitle.textContent = 'Assistance';
+            assistanceSubtitle.style.display = 'none';
+        }
+
+        function showMain() {
+            chatView.classList.remove('active');
+            emailView.classList.remove('active');
+            faqView.classList.remove('active');
+            docsView.classList.remove('active');
+            contactView.classList.remove('active');
+            assistanceMain.classList.remove('hidden');
+            assistanceTitle.textContent = 'Assistance';
+            assistanceSubtitle.style.display = 'block';
+        }
+
+        // Handle option clicks
+        document.querySelectorAll('.assistance-option[data-action]').forEach(option => {
+            option.addEventListener('click', function() {
+                const action = this.getAttribute('data-action');
+                switch(action) {
+                    case 'chat':
+                        showView(chatView);
+                        break;
+                    case 'email':
+                        showView(emailView);
+                        break;
+                    case 'faq':
+                        showView(faqView);
+                        break;
+                    case 'docs':
+                        showView(docsView);
+                        break;
+                    case 'contact':
+                        showView(contactView);
+                        break;
+                }
+            });
+        });
+
+        // Back buttons
+        document.getElementById('chatBack').addEventListener('click', showMain);
+        document.getElementById('emailBack').addEventListener('click', showMain);
+        document.getElementById('faqBack').addEventListener('click', showMain);
+        document.getElementById('docsBack').addEventListener('click', showMain);
+        document.getElementById('contactBack').addEventListener('click', showMain);
+
+        // Live Chat Functionality
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const chatSend = document.getElementById('chatSend');
+
+        function addChatMessage(text, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${isUser ? 'user' : 'support'}`;
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'chat-bubble';
+            bubble.textContent = text;
+            
+            const timestamp = document.createElement('div');
+            timestamp.className = 'chat-timestamp';
+            const now = new Date();
+            timestamp.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            
+            messageDiv.appendChild(bubble);
+            messageDiv.appendChild(timestamp);
+            chatMessages.appendChild(messageDiv);
+            
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendChatMessage() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+            
+            addChatMessage(text, true);
+            chatInput.value = '';
+            
+            // Simulate response
+            setTimeout(() => {
+                const responses = [
+                    "Thank you for your message. Let me help you with that.",
+                    "I understand. Can you provide more details?",
+                    "Great question! Our team can assist you with this.",
+                    "I'm here to help. What would you like to know more about?"
+                ];
+                const response = responses[Math.floor(Math.random() * responses.length)];
+                addChatMessage(response);
+            }, 1000);
+        }
+
+        chatSend.addEventListener('click', sendChatMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendChatMessage();
+        });
+
+        // Email Form Submission
+        const emailForm = document.getElementById('emailForm');
+        const emailSuccess = document.getElementById('emailSuccess');
+
+        emailForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            emailForm.style.display = 'none';
+            emailSuccess.style.display = 'block';
+            setTimeout(() => {
+                emailForm.reset();
+                emailForm.style.display = 'flex';
+                emailSuccess.style.display = 'none';
+            }, 3000);
+        });
+
+        // Contact Form Submission
+        const contactForm = document.getElementById('contactForm');
+        const contactSuccess = document.getElementById('contactSuccess');
+
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            contactForm.style.display = 'none';
+            contactSuccess.style.display = 'block';
+            setTimeout(() => {
+                contactForm.reset();
+                contactForm.style.display = 'flex';
+                contactSuccess.style.display = 'none';
+            }, 3000);
+        });
+
+        // FAQ Accordion
+        document.querySelectorAll('.faq-item').forEach(item => {
+            const question = item.querySelector('.faq-question');
+            question.addEventListener('click', () => {
+                const wasActive = item.classList.contains('active');
+                
+                // Close all items
+                document.querySelectorAll('.faq-item').forEach(i => {
+                    i.classList.remove('active');
+                });
+                
+                // Open clicked item if it wasn't active
+                if (!wasActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
